@@ -1,0 +1,213 @@
+{
+  "model_version": "caesar_l2_v3",
+  "schema_version": "v3",
+  "feature_count": 80,
+  "trained_at_utc": "2026-12-20T21:32:39.3399780Z",
+  "onnx_sha256": "3172B19749EA28F5824D359D307D0E978957C64CB5CBB2636B3F41B3F44ABB21",
+  "onnx_size_bytes": 112771,
+  "promoted": true,
+  "forced_promote": false,
+  "thresholds": {
+    "t_high": 0.75,
+    "t_medium": 0.41
+  },
+  "calibration": {
+    "method": "none",
+    "raw_brier": 0.037199,
+    "cal_brier": 0.037199,
+    "raw_ece": 0.045091,
+    "cal_ece": 0.045091
+  },
+  "gate_thresholds": {
+    "min_pr_auc": 0.93,
+    "min_recall_at_high": 0.9,
+    "max_fpr_at_high": 0.01
+  },
+  "dataset": {
+    "train_greyzone_total": 4954,
+    "train_benign": 2623,
+    "train_attack": 2331,
+    "train_live_benign": 221,
+    "train_live_attack": 27,
+    "train_groups": 94,
+    "stripped_holdout_leaks": 0,
+    "holdout_greyzone_total": 882,
+    "holdout_benign": 470,
+    "holdout_attack": 412,
+    "holdout_live_benign": 41,
+    "holdout_live_attack": 15,
+    "holdout_groups": 41
+  },
+  "top_feature_importances": [
+    {
+      "index": 79,
+      "name": "distinct_behavior_signals_count",
+      "mean_abs_delta": 0.22083
+    },
+    {
+      "index": 36,
+      "name": "imp_process_control",
+      "mean_abs_delta": 0.04874
+    },
+    {
+      "index": 21,
+      "name": "is_suspicious_staging_dir",
+      "mean_abs_delta": 0.04726
+    },
+    {
+      "index": 12,
+      "name": "is_signed",
+      "mean_abs_delta": 0.03712
+    },
+    {
+      "index": 65,
+      "name": "has_sideloaded_dll",
+      "mean_abs_delta": 0.03361
+    },
+    {
+      "index": 33,
+      "name": "imp_process_enum",
+      "mean_abs_delta": 0.03209
+    },
+    {
+      "index": 57,
+      "name": "file_create_rate_10s",
+      "mean_abs_delta": 0.02692
+    },
+    {
+      "index": 42,
+      "name": "parent_is_vulnerable",
+      "mean_abs_delta": 0.02555
+    },
+    {
+      "index": 20,
+      "name": "is_trusted_dir",
+      "mean_abs_delta": 0.02356
+    },
+    {
+      "index": 45,
+      "name": "cmdline_len_log",
+      "mean_abs_delta": 0.01834
+    },
+    {
+      "index": 27,
+      "name": "has_overlay",
+      "mean_abs_delta": 0.01689
+    },
+    {
+      "index": 39,
+      "name": "has_high_risk_pe_imports",
+      "mean_abs_delta": 0.01476
+    },
+    {
+      "index": 32,
+      "name": "imp_network_http",
+      "mean_abs_delta": 0.0147
+    },
+    {
+      "index": 38,
+      "name": "risky_pe_import_count",
+      "mean_abs_delta": 0.01316
+    },
+    {
+      "index": 55,
+      "name": "has_archive_staging",
+      "mean_abs_delta": 0.01253
+    }
+  ],
+  "cv_oof_calibrated": {
+    "TotalCount": 4954,
+    "PosCount": 2331,
+    "NegCount": 2623,
+    "HighThreshold": 0.75,
+    "RocAuc": 0.9870725799052142,
+    "PrAuc": 0.9892284115057336,
+    "BrierScore": 0.03719918460078435,
+    "LogLoss": 0.15003375903619626,
+    "Ece": 0.04509099055838092,
+    "F1At050": 0.952212389380531,
+    "RecallAt050": 0.9232089232089232,
+    "FprAt050": 0.014105985512771636,
+    "RecallAtHigh": 0.8618618618618619,
+    "FprAtHigh": 0.002287457110179184,
+    "TpAtHigh": 2009,
+    "FpAtHigh": 6,
+    "FnAtHigh": 322
+  },
+  "challenger_golden_holdout": {
+    "TotalCount": 882,
+    "PosCount": 412,
+    "NegCount": 470,
+    "HighThreshold": 0.75,
+    "RocAuc": 0.9991479033257591,
+    "PrAuc": 0.9991702737206438,
+    "BrierScore": 0.015419998151719228,
+    "LogLoss": 0.08529839399931638,
+    "Ece": 0.064637566065572,
+    "F1At050": 0.9914529914529915,
+    "RecallAt050": 0.9854368932038835,
+    "FprAt050": 0.002127659574468085,
+    "RecallAtHigh": 0.9368932038834952,
+    "FprAtHigh": 0,
+    "TpAtHigh": 386,
+    "FpAtHigh": 0,
+    "FnAtHigh": 26
+  },
+  "challenger_live_holdout": {
+    "TotalCount": 56,
+    "PosCount": 15,
+    "NegCount": 41,
+    "HighThreshold": 0.75,
+    "RocAuc": 0.9560975609756097,
+    "PrAuc": 0.9368464052287583,
+    "BrierScore": 0.0739805318656258,
+    "LogLoss": 0.2629797039702242,
+    "Ece": 0.12462907390935078,
+    "F1At050": 0.846153846153846,
+    "RecallAt050": 0.7333333333333333,
+    "FprAt050": 0,
+    "RecallAtHigh": 0.4666666666666667,
+    "FprAtHigh": 0,
+    "TpAtHigh": 7,
+    "FpAtHigh": 0,
+    "FnAtHigh": 8
+  },
+  "challenger_synthetic_holdout": {
+    "TotalCount": 826,
+    "PosCount": 397,
+    "NegCount": 429,
+    "HighThreshold": 0.75,
+    "RocAuc": 0.9998473398977177,
+    "PrAuc": 0.9998444317434539,
+    "BrierScore": 0.011449792476200147,
+    "LogLoss": 0.07325220349281418,
+    "Ece": 0.06136248457374066,
+    "F1At050": 0.9962168978562421,
+    "RecallAt050": 0.9949622166246851,
+    "FprAt050": 0.002331002331002331,
+    "RecallAtHigh": 0.9546599496221663,
+    "FprAtHigh": 0,
+    "TpAtHigh": 379,
+    "FpAtHigh": 0,
+    "FnAtHigh": 18
+  },
+  "champion_golden_holdout": {
+    "TotalCount": 882,
+    "PosCount": 412,
+    "NegCount": 470,
+    "HighThreshold": 0.65,
+    "RocAuc": 0.9991479033257591,
+    "PrAuc": 0.9991702737206438,
+    "BrierScore": 0.015419998151719228,
+    "LogLoss": 0.08529839399931638,
+    "Ece": 0.064637566065572,
+    "F1At050": 0.9914529914529915,
+    "RecallAt050": 0.9854368932038835,
+    "FprAt050": 0.002127659574468085,
+    "RecallAtHigh": 0.970873786407767,
+    "FprAtHigh": 0,
+    "TpAtHigh": 400,
+    "FpAtHigh": 0,
+    "FnAtHigh": 12
+  }
+}

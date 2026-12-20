@@ -1,0 +1,56 @@
+# =============================================================================
+# Caesar-EDR .gitignore (Zero secrets, zero PII, zero third-party binaries)
+# =============================================================================
+
+# --- Build & IDE outputs ---
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+_vm_package/
+
+# --- Runtime state, HMAC keys, SQLite DB, quarantine & logs (NEVER commit!) ---
+.baseline.key
+*.key
+baseline.json
+revoked.json
+user_allowlist.json
+config.json
+incidents.db
+incidents.db-wal
+incidents.db-shm
+Quarantine/
+Logs/
+
+# --- Microsoft Sysinternals Sysmon binaries (prohibited by Sysinternals EULA) ---
+Sysmon.zip
+Sysmon/*.exe
+Sysmon/Eula.txt
+Sysmon/sysmonconfig.xml
+
+# --- Local ML datasets (contain host paths/PII) & legacy models/archives ---
+# Pre-trained production Shadow model (caesar_l2_v3.onnx + .meta.json) stays tracked.
+Ml/*.jsonl
+Ml/Archive/
+Ml/caesar_l2_v1.onnx
+Ml/caesar_l2_v1.meta.json
+Ml/caesar_l2_v2.onnx
+Ml/caesar_l2_v2.meta.json
+Ml/*.tmp
+Ml/*.candidate.onnx
+Ml/*.fold_tmp.onnx
+
+# --- Local dev notes, audit dumps, screenshots & ad-hoc scratch projects ---
+GEMINI.md
+ROADMAP.md
+Audit log*.txt
+Промахи.txt
+баг лист.txt
+Гайд на запуск.txt
+*.png
+*.log
+RatTest/
+Simulations/Telegram.exe

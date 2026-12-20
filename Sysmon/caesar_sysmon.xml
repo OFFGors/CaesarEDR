@@ -1,0 +1,585 @@
+﻿<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <RuleGroup name="ProcessCreateIncludeAll" groupRelation="or">
+      <ProcessCreate onmatch="exclude" />
+    </RuleGroup>
+
+    <RuleGroup name="ProcessTerminateIncludeAll" groupRelation="or">
+      <ProcessTerminate onmatch="exclude" />
+    </RuleGroup>
+
+    <RuleGroup name="NetworkExcludeNoise" groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <Rule groupRelation="and">
+          <DestinationIp condition="is">127.0.0.1</DestinationIp>
+          <DestinationPort condition="is">11434</DestinationPort>
+        </Rule>
+        <Rule groupRelation="and">
+          <DestinationIp condition="is">::1</DestinationIp>
+          <DestinationPort condition="is">11434</DestinationPort>
+        </Rule>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <RuleGroup name="DriverLoadUntrustedOrUnsigned" groupRelation="or">
+      <DriverLoad onmatch="include">
+        <Signed condition="is">false</Signed>
+        <SignatureStatus condition="is not">Valid</SignatureStatus>
+      </DriverLoad>
+    </RuleGroup>
+
+    <RuleGroup name="ImageLoadUnsignedStaging" groupRelation="or">
+      <ImageLoad onmatch="include">
+        <Rule groupRelation="and">
+          <Signed condition="is">false</Signed>
+          <ImageLoaded condition="contains">\Temp\</ImageLoaded>
+        </Rule>
+        <Rule groupRelation="and">
+          <Signed condition="is">false</Signed>
+          <ImageLoaded condition="contains">\AppData\</ImageLoaded>
+        </Rule>
+        <Rule groupRelation="and">
+          <Signed condition="is">false</Signed>
+          <ImageLoaded condition="contains">\Downloads\</ImageLoaded>
+        </Rule>
+        <Rule groupRelation="and">
+          <Signed condition="is">false</Signed>
+          <ImageLoaded condition="contains">\Users\Public\</ImageLoaded>
+        </Rule>
+        <Rule groupRelation="and">
+          <Signed condition="is">false</Signed>
+          <ImageLoaded condition="contains">\ProgramData\</ImageLoaded>
+        </Rule>
+      </ImageLoad>
+    </RuleGroup>
+
+    <RuleGroup name="ImageLoadExcludeSafeUserRoots" groupRelation="or">
+      <ImageLoad onmatch="exclude">
+        <ImageLoaded condition="begin with">C:\ProgramData\Microsoft\</ImageLoaded>
+        <ImageLoaded condition="begin with">C:\ProgramData\Package Cache\</ImageLoaded>
+      </ImageLoad>
+    </RuleGroup>
+
+    <RuleGroup name="CreateRemoteThreadIncludeAll" groupRelation="or">
+      <CreateRemoteThread onmatch="exclude" />
+    </RuleGroup>
+
+    <RuleGroup name="ProcessAccessCriticalAndSelfDefense" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="is">C:\Windows\System32\lsass.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\System32\csrss.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\System32\winlogon.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\System32\services.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\System32\smss.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\explorer.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\System32\dwm.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\System32\Taskmgr.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\Sysmon64.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\Sysmon64a.exe</TargetImage>
+        <TargetImage condition="is">C:\Windows\Sysmon.exe</TargetImage>
+        <TargetImage condition="end with">\CaesarSensor.exe</TargetImage>
+        <TargetImage condition="end with">\CaesarWatchdog.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <RuleGroup name="ProcessAccessInjectionSources" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <SourceImage condition="contains">\Temp\</SourceImage>
+        <SourceImage condition="contains">\AppData\</SourceImage>
+        <SourceImage condition="contains">\Downloads\</SourceImage>
+        <SourceImage condition="contains">\Users\Public\</SourceImage>
+        <SourceImage condition="contains">\ProgramData\</SourceImage>
+        <SourceImage condition="end with">\powershell.exe</SourceImage>
+        <SourceImage condition="end with">\pwsh.exe</SourceImage>
+        <SourceImage condition="end with">\cmd.exe</SourceImage>
+        <SourceImage condition="end with">\wscript.exe</SourceImage>
+        <SourceImage condition="end with">\cscript.exe</SourceImage>
+        <SourceImage condition="end with">\mshta.exe</SourceImage>
+        <SourceImage condition="end with">\rundll32.exe</SourceImage>
+        <SourceImage condition="end with">\regsvr32.exe</SourceImage>
+        <SourceImage condition="end with">\mavinject.exe</SourceImage>
+        <SourceImage condition="end with">\mavinject32.exe</SourceImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <RuleGroup name="ProcessAccessExcludeNoise" groupRelation="or">
+      <ProcessAccess onmatch="exclude">
+        <Rule groupRelation="and">
+          <SourceImage condition="begin with">C:\ProgramData\CaesarEDR\bin\Sensor\</SourceImage>
+          <SourceImage condition="end with">\CaesarSensor.exe</SourceImage>
+        </Rule>
+        <SourceImage condition="begin with">C:\ProgramData\Microsoft\Windows Defender\Platform\</SourceImage>
+        <GrantedAccess condition="is">0x1000</GrantedAccess>
+        <GrantedAccess condition="is">0x1400</GrantedAccess>
+        <GrantedAccess condition="is">0x0400</GrantedAccess>
+        <GrantedAccess condition="is">0x100000</GrantedAccess>
+        <GrantedAccess condition="is">0x101000</GrantedAccess>
+        <GrantedAccess condition="is">0x101400</GrantedAccess>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <RuleGroup name="FileCreateStartupPersistence" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <RuleGroup name="FileCreateArchiveStaging" groupRelation="or">
+      <FileCreate onmatch="include">
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.zip</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.cab</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.7z</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.rar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.tar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.gz</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.zip</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.cab</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.7z</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.rar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.tar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.gz</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.zip</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.cab</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.7z</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.rar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.tar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.gz</TargetFilename>
+        </Rule>
+      </FileCreate>
+    </RuleGroup>
+
+    <RuleGroup name="FileCreateExecutableStaging" groupRelation="or">
+      <FileCreate onmatch="include">
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\AppData\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Downloads\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Downloads\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Downloads\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Downloads\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Downloads\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+      </FileCreate>
+    </RuleGroup>
+
+    <RuleGroup name="FileCreateArchiveExcludeNoise" groupRelation="or">
+      <FileCreate onmatch="exclude">
+        <TargetFilename condition="contains">\AppData\Local\Programs\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Microsoft\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Packages\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\NuGet\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Google\Chrome\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Mozilla\</TargetFilename>
+        <TargetFilename condition="contains">\ProgramData\Microsoft\</TargetFilename>
+        <TargetFilename condition="contains">\ProgramData\Package Cache\</TargetFilename>
+        <TargetFilename condition="contains">\CaesarSensor\obj\</TargetFilename>
+        <TargetFilename condition="contains">\CaesarSensor\bin\</TargetFilename>
+        <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+        <Image condition="is">C:\Windows\System32\msiexec.exe</Image>
+        <Image condition="is">C:\Windows\SysWOW64\msiexec.exe</Image>
+        <Image condition="is">C:\Windows\servicing\TrustedInstaller.exe</Image>
+        <Image condition="is">C:\Windows\System32\TiWorker.exe</Image>
+      </FileCreate>
+    </RuleGroup>
+
+    <RuleGroup name="RegistryPersistenceInclude" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\Policies\Explorer\Run</TargetObject>
+        <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
+        <TargetObject condition="contains">\Software\Classes\CLSID\</TargetObject>
+        <TargetObject condition="contains">\Winlogon\Shell</TargetObject>
+        <TargetObject condition="contains">\Winlogon\Userinit</TargetObject>
+        <TargetObject condition="contains">\Control\Lsa\</TargetObject>
+        <TargetObject condition="contains">\Windows Defender\Exclusions\</TargetObject>
+        <TargetObject condition="contains">\CurrentControlSet\Services\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <RuleGroup name="RegistryPersistenceExcludeSystemNoise" groupRelation="or">
+      <RegistryEvent onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+        <Image condition="is">C:\Windows\servicing\TrustedInstaller.exe</Image>
+        <Image condition="is">C:\Windows\System32\TiWorker.exe</Image>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <RuleGroup name="RawAccessReadSuspicious" groupRelation="or">
+      <RawAccessRead onmatch="exclude">
+        <Image condition="is">System</Image>
+        <Image condition="begin with">C:\Windows\System32\</Image>
+        <Image condition="begin with">C:\ProgramData\Microsoft\Windows Defender\</Image>
+      </RawAccessRead>
+    </RuleGroup>
+
+    <RuleGroup name="FileCreateStreamHashAds" groupRelation="or">
+      <FileCreateStreamHash onmatch="include">
+        <TargetFilename condition="end with">.exe</TargetFilename>
+        <TargetFilename condition="end with">.dll</TargetFilename>
+        <TargetFilename condition="end with">.ps1</TargetFilename>
+        <TargetFilename condition="end with">.bat</TargetFilename>
+        <TargetFilename condition="end with">.cmd</TargetFilename>
+        <TargetFilename condition="end with">.vbs</TargetFilename>
+        <TargetFilename condition="end with">.js</TargetFilename>
+        <TargetFilename condition="end with">.hta</TargetFilename>
+        <TargetFilename condition="end with">.lnk</TargetFilename>
+        <TargetFilename condition="contains">\Downloads\</TargetFilename>
+        <TargetFilename condition="contains">\Temp\</TargetFilename>
+      </FileCreateStreamHash>
+    </RuleGroup>
+
+    <RuleGroup name="NamedPipeC2Indicators" groupRelation="or">
+      <PipeEvent onmatch="include">
+        <PipeName condition="contains">msagent_</PipeName>
+        <PipeName condition="contains">MSSE-</PipeName>
+        <PipeName condition="contains">postex_</PipeName>
+        <PipeName condition="contains">status_</PipeName>
+        <PipeName condition="contains">psexec</PipeName>
+        <PipeName condition="contains">paexec</PipeName>
+        <PipeName condition="contains">remcom</PipeName>
+        <PipeName condition="contains">csexec</PipeName>
+        <PipeName condition="contains">grr_</PipeName>
+        <PipeName condition="contains">sliver</PipeName>
+        <PipeName condition="contains">havoc</PipeName>
+      </PipeEvent>
+    </RuleGroup>
+
+    <RuleGroup name="WmiPersistenceIncludeAll" groupRelation="or">
+      <WmiEvent onmatch="exclude" />
+    </RuleGroup>
+
+    <RuleGroup name="FileDeleteSelfDefenseAndStaging" groupRelation="or">
+      <FileDeleteDetected onmatch="include">
+        <TargetFilename condition="begin with">C:\ProgramData\CaesarEDR\</TargetFilename>
+        <TargetFilename condition="contains">\Windows\Prefetch\</TargetFilename>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <IsExecutable condition="is">true</IsExecutable>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.zip</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.cab</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.7z</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.rar</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.log</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Temp\</TargetFilename>
+          <TargetFilename condition="end with">.evtx</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <IsExecutable condition="is">true</IsExecutable>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.zip</TargetFilename>
+        </Rule>
+        <Rule groupRelation="and">
+          <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+          <TargetFilename condition="end with">.cab</TargetFilename>
+        </Rule>
+      </FileDeleteDetected>
+    </RuleGroup>
+
+    <RuleGroup name="FileDeleteExcludeNoise" groupRelation="or">
+      <FileDeleteDetected onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+        <Image condition="is">C:\Windows\System32\msiexec.exe</Image>
+        <Image condition="is">C:\Windows\SysWOW64\msiexec.exe</Image>
+        <Image condition="is">C:\Windows\servicing\TrustedInstaller.exe</Image>
+        <Image condition="is">C:\Windows\System32\TiWorker.exe</Image>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\ProgramData\CaesarEDR\bin\Sensor\</Image>
+          <Image condition="end with">\CaesarSensor.exe</Image>
+        </Rule>
+        <TargetFilename condition="contains">\CaesarSensor\obj\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Programs\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Microsoft\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Packages\</TargetFilename>
+        <TargetFilename condition="end with">.tmp</TargetFilename>
+      </FileDeleteDetected>
+    </RuleGroup>
+
+    <RuleGroup name="DnsQueryExcludeNoise" groupRelation="or">
+      <DnsQuery onmatch="exclude">
+        <Image condition="is">C:\Windows\servicing\TrustedInstaller.exe</Image>
+        <Image condition="is">C:\Windows\System32\TiWorker.exe</Image>
+        <Rule groupRelation="and">
+          <Image condition="begin with">C:\ProgramData\CaesarEDR\bin\Sensor\</Image>
+          <Image condition="end with">\CaesarSensor.exe</Image>
+        </Rule>
+        <QueryName condition="is">localhost</QueryName>
+        <QueryName condition="end with">.local</QueryName>
+        <QueryName condition="end with">.arpa</QueryName>
+        <QueryName condition="is">wpad</QueryName>
+      </DnsQuery>
+    </RuleGroup>
+
+    <RuleGroup name="ProcessTamperingIncludeAll" groupRelation="or">
+      <ProcessTampering onmatch="exclude" />
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
