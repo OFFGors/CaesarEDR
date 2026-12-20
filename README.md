@@ -1,4 +1,4 @@
-# Caesar-EDR
+# CaesarEDR
 
 Lightweight, multi-layer Endpoint Detection and Response (EDR) system for Windows built with `.NET 8`, WinAPI, Sysmon, ETW, a CPU-only ONNX ML scorer (**Shadow**), and optional local LLM triage via Ollama.
 
